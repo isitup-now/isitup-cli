@@ -1,0 +1,52 @@
+version: 2
+
+project_name: isitup
+
+before:
+  hooks:
+    - go mod tidy
+    - go test ./...
+
+builds:
+  - id: isitup
+    main: ./cmd/isitup
+    binary: isitup
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - id: isitup
+    ids: [isitup]
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: >-
+      {{ .ProjectName }}_{{ .Os }}_{{ .Arch }}
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^test:"
+      - "^chore:"
+
+release:
+  github:
+    owner: isitup-now
+    name: isitup-cli
+  # Adjust "owner" above if the repo ends up somewhere other than the
+  # isitup-now org — this and go.mod's module path both need to match
+  # wherever it actually lives.
